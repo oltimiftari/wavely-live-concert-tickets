@@ -144,3 +144,31 @@ VIP is only 9% of tickets but 26% of revenue.
 About 58% of tickets are bought more than 90 days before the concert. Purchases happen
 between 1 and 297 days before the concert. No sale is on or after the concert day.
 The time groups have different lengths, so they are not "sales per day".
+
+
+## Assumptions and limitations
+- **Future-dated sales.** `sold_at` runs from 2026-06-01 to 2027-03-25, so part of the sales is dated
+  after the day this project was run (December 2026). The export looks like generated course data:
+  sales are spread evenly over the period and no sale is on or after its concert date.
+  All recorded sales are therefore counted as valid, and "revenue so far" means
+  "all revenue in the export". This is an open question for the course team.
+  If only sales up to a cut-off date should count, it is one extra filter in the Silver step,
+  and `run_pipeline()` recalculates everything.
+- **Missing `quantity`.** 152 rows are quarantined and not guessed. Their revenue is not in the totals.
+- **Sell-through is a snapshot.** It uses the tickets recorded in the export. For concerts that have not
+  happened yet, sales may continue.
+- **Purchase timing groups** (0-7, 8-30, 31-90, 91-180, 181+ days) were chosen by us.
+  They have different lengths, so they are not "sales per day".
+- **Chart.** The chart uses a float copy of the revenue column for drawing only. All calculations use DECIMAL.
+- **Stretch goal not done.** The comparison of revenue with Deezer fans is not part of this version.
+
+## How to run
+1. Open `capstone_b_concerts.ipynb` in Google Colab.
+2. Run the setup cells. The notebook downloads the course data and starts Spark.
+3. Choose **Runtime → Run all**, or run `run_pipeline()`.
+4. The tables are written to `capstone_lake/concerts/` (bronze, silver, quarantine, gold).
+   Colab deletes these files when the session ends, but `run_pipeline()` recreates them.
+
+## Repository
+- `capstone_b_concerts.ipynb`: the full notebook (exploration, pipeline, checks, results)
+- `revenue_per_artist.png`: chart used in this README
