@@ -152,6 +152,9 @@ The time groups have different lengths, so they are not "sales per day".
   All recorded sales are counted as valid, so "revenue so far" means "all revenue in the export".
   This is an open question for the course team. If only sales up to a cut-off date should count,
   it is one extra filter in the Silver step, and `run_pipeline()` recalculates everything.
+  Sensitivity: 773 of the 4,848 valid sales (1,768 tickets, 142,913.20 EUR, about 15.8% of revenue)
+  are dated after 7 December 2026. If only sales up to that date counted, total revenue would be
+  **763,166.90 EUR** instead of 906,080.10 EUR.
 - **Missing `quantity`.** 152 rows are quarantined and not guessed. Their revenue is not in the totals.
 - **Sell-through is a snapshot.** It uses the tickets recorded in the export. For concerts that have not
   happened yet, sales may continue.
