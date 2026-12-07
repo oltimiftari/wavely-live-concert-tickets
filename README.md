@@ -1,4 +1,4 @@
-# Wavely Live: Concert Ticket Pipeline
+ Wavely Live: Concert Ticket Pipeline
 
 A PySpark data pipeline (Bronze → Silver → Gold) that turns a messy ticketing export
 into trustworthy numbers for the live-events team.
@@ -97,3 +97,50 @@ Every table is written with `mode("overwrite")`, so a rerun replaces the data an
 - the same total revenue: **906,080.10 EUR**
 
 Only `_ingested_at` changes between runs, which is expected.
+
+
+## Results
+
+**Total revenue: 906,080.10 EUR from 11,269 tickets** (4,848 valid sales).
+
+### 1. Revenue per concert and per artist
+![Revenue per artist](revenue_per_artist.png)
+
+| Top artists | Concerts | Tickets | Revenue (EUR) |
+|---|---|---|---|
+| Ludovico Einaudi | 4 | 1,474 | 112,880.60 |
+| Dua Lipa | 3 | 1,206 | 98,563.40 |
+| Calvin Harris | 3 | 1,151 | 95,668.90 |
+| Taylor Swift | 3 | 1,054 | 89,715.60 |
+
+- Best single concert: **Dua Lipa, Ondrej Nepela Arena (C016): 40,225.30 EUR**.
+- Einaudi leads partly because he has 4 concerts. Per concert, Dua Lipa earns more
+  (about 32,850 EUR against about 28,220 EUR).
+
+### 2. Venue sell-through
+- Highest: **Dua Lipa at Lucerna Music Bar, 53.0%** (424 of 800 seats).
+- Lowest: **Ludovico Einaudi at Olympiastadion, 0.49%** (338 of 69,000 seats).
+- Every concert sold between 329 and 424 tickets, whatever the size of the venue.
+  So sell-through is mainly decided by capacity: small venues are fuller, stadiums are almost empty.
+- No concert is over capacity.
+
+### 3. Ticket types and purchase timing
+| Ticket type | Tickets | Share of tickets | Revenue (EUR) | Share of revenue |
+|---|---|---|---|---|
+| standard | 6,240 | 55.37% | 415,801.00 | 45.89% |
+| standing | 4,007 | 35.56% | 252,245.30 | 27.84% |
+| vip | 1,022 | 9.07% | 238,033.80 | 26.27% |
+
+VIP is only 9% of tickets but 26% of revenue.
+
+| Bought before the concert | Tickets | Share |
+|---|---|---|
+| 0-7 days | 375 | 3.33% |
+| 8-30 days | 1,181 | 10.48% |
+| 31-90 days | 3,169 | 28.12% |
+| 91-180 days | 4,381 | 38.88% |
+| 181+ days | 2,163 | 19.19% |
+
+About 58% of tickets are bought more than 90 days before the concert. Purchases happen
+between 1 and 297 days before the concert. No sale is on or after the concert day.
+The time groups have different lengths, so they are not "sales per day".
