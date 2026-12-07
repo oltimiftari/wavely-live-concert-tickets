@@ -34,3 +34,29 @@ Gold        concert_revenue, artist_revenue, venue_sellthrough,
 Quality checks (pipeline stops if one fails)
 ```
 Every Bronze row ends up in exactly one place: 5,150 = 4,848 (Silver) + 302 (Quarantine).
+
+
+## Data problems found and cleaning rules
+Nothing was assumed: every rule below comes from an exploration step of the real export.
+
+| Problem found | Evidence | Rule | Result |
+|---|---|---|---|
+| Exact duplicate rows | 5,150 rows, only 5,000 distinct; no `sale_id` with conflicting versions | Keep the first copy, quarantine the others (`duplicate_copy`) | 150 rows |
+| Missing `quantity` | 152 unique rows with no value | Quarantine (`invalid_quantity`). Revenue cannot be calculated and the value is not guessed | 152 rows |
+| Missing `buyer_country` | 244 unique rows | Keep. It is not needed for the business questions | kept |
+| `ticket_type` casing | 9 spellings for 3 types (`standard`, `Standing`, `VIP`, ...) | `lower(trim(...))` | standardized |
+| `buyer_country` casing | `AT` and `at`, `de` and `DE`, ... | `upper(trim(...))` | standardized |
+| 4 price formats | `€65.90`, `77.90 EUR`, `84.90`, `78,90` | Remove `€` and `EUR`, comma becomes dot, cast to `DECIMAL(10,2)` | all converted |
+| 3 date formats | `2026-06-11 00:36:00`, `02.07.2026 00:19`, `11/01/2027 12:11` | Parse to one timestamp. Day comes before month: the first number reaches 31, the second never exceeds 12 | 0 parse failures |
+
+### Protection rules (no bad rows found, but kept in the pipeline)
+Rows would go to Quarantine with these reasons: `invalid_price` (missing or not positive),
+`invalid_sold_at` (unreadable date), `unknown_concert`, `invalid_ticket_type`,
+`sold_after_concert`. A row with several problems gets the first matching reason.
+
+### Quarantine summary
+| Reason | Rows |
+|---|---|
+| `invalid_quantity` | 152 |
+| `duplicate_copy` | 150 |
+| **Total** | **302** |
