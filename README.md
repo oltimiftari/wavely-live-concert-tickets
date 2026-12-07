@@ -60,3 +60,40 @@ Rows would go to Quarantine with these reasons: `invalid_price` (missing or not 
 | `invalid_quantity` | 152 |
 | `duplicate_copy` | 150 |
 | **Total** | **302** |
+
+
+## Financial accuracy: why DECIMAL(10,2)
+All money columns (`price_eur`, `revenue_eur`) are `DECIMAL(10,2)`, never float.
+- Float stores most decimal values such as 0.10 or 65.90 only approximately in binary.
+  Summing thousands of them can leave tiny errors, so totals may not match to the cent.
+- Decimal stores the exact value, so sums are exact and can be compared with `==`.
+- The price in the export is **per ticket**, so revenue = `quantity × price_eur`.
+  Multiplying before summing gives the money of each sale line.
+- Sums of decimals stay decimal. The result is cast back to `DECIMAL(10,2)`.
+- The only float in the project is a copy of the artist revenue column used to draw the chart.
+  It is never used in a calculation.
+
+## Quality checks
+`run_checks()` runs 10 checks. If one fails, it raises an error and the pipeline stops.
+
+| Check | What it protects |
+|---|---|
+| `sale_id` is unique in Silver | no double counting |
+| quantity and price are positive | no invalid money |
+| every sale has a known concert | no lost revenue in joins |
+| every concert has a known venue | sell-through can be calculated |
+| tickets do not exceed capacity | sell-through is realistic |
+| **Reconciliation of rows:** Bronze = Silver + Quarantine | no row is lost |
+| **Reconciliation of revenue:** Silver = `concert_revenue` | Gold matches Silver |
+| Silver = `artist_revenue` | Gold matches Silver |
+| Silver = `ticket_type_sales` | Gold matches Silver |
+| Silver = `purchase_timing` | Gold matches Silver |
+
+## Idempotency
+Every table is written with `mode("overwrite")`, so a rerun replaces the data and never adds to it.
+`run_pipeline()` was run twice. Both runs gave the same result:
+- the same row counts in Bronze, Silver and Quarantine
+- the same full content in all 5 Gold tables
+- the same total revenue: **906,080.10 EUR**
+
+Only `_ingested_at` changes between runs, which is expected.
