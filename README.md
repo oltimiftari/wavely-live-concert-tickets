@@ -148,8 +148,8 @@ The time groups have different lengths, so they are not "sales per day".
 
 ## Assumptions and limitations
 - **Future-dated sales.** `sold_at` runs from 2026-06-01 to 2027-03-25, so part of the sales is dated
-  after the day this project was run (December 2026). The export looks like generated course data:
-  sales are spread evenly over the period and no sale is on or after its concert date.
+  after the day this project was run (December 2026). The export looks like generated course data: sales are dated between June 2026 and March 2027,
+and every sale is dated before its own concert date.
   All recorded sales are therefore counted as valid, and "revenue so far" means
   "all revenue in the export". This is an open question for the course team.
   If only sales up to a cut-off date should count, it is one extra filter in the Silver step,
