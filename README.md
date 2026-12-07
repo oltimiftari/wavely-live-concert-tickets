@@ -147,12 +147,11 @@ The time groups have different lengths, so they are not "sales per day".
 
 ## Assumptions and limitations
 - **Future-dated sales.** `sold_at` runs from 2026-06-01 to 2027-03-25, so part of the sales is dated
-  after the day this project was run (December 2026). The export looks like generated course data: sales are dated between June 2026 and March 2027,
-and every sale is dated before its own concert date.
-  All recorded sales are therefore counted as valid, and "revenue so far" means
-  "all revenue in the export". This is an open question for the course team.
-  If only sales up to a cut-off date should count, it is one extra filter in the Silver step,
-  and `run_pipeline()` recalculates everything.
+  after the day this project was run (7 December 2026). The export looks like generated course data:
+  every sale is dated before its own concert date, and no sale is on or after the concert day.
+  All recorded sales are counted as valid, so "revenue so far" means "all revenue in the export".
+  This is an open question for the course team. If only sales up to a cut-off date should count,
+  it is one extra filter in the Silver step, and `run_pipeline()` recalculates everything.
 - **Missing `quantity`.** 152 rows are quarantined and not guessed. Their revenue is not in the totals.
 - **Sell-through is a snapshot.** It uses the tickets recorded in the export. For concerts that have not
   happened yet, sales may continue.
