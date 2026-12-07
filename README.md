@@ -1,5 +1,4 @@
- Wavely Live: Concert Ticket Pipeline
-
+# Wavely Live: Concert Ticket Pipeline
 A PySpark data pipeline (Bronze → Silver → Gold) that turns a messy ticketing export
 into trustworthy numbers for the live-events team.
 
